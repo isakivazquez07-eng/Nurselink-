@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nurselink - Plataforma Profesional</title>
+    <style>
+        :root {
+            --azul-fondo: #f4f9ff;
+            --azul-pastel: #a2d2ff;
+            --azul-medio: #7fb3d5;
+            --azul-texto: #2c3e50;
+            --blanco: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--azul-fondo);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: var(--blanco);
+            width: 90%;
+            max-width: 450px;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(162, 210, 255, 0.2);
+            text-align: center;
+        }
+
+        h1 { color: var(--azul-medio); margin-top: 0; letter-spacing: -1px; }
+        .subtitle { color: #8e9aaf; margin-bottom: 2rem; font-size: 0.9rem; }
+
+        .hidden { display: none !important; }
+
+        /* Botones */
+        .btn-choice {
+            width: 100%;
+            padding: 1.2rem;
+            margin: 10px 0;
+            border: 2px solid var(--azul-pastel);
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            color: var(--azul-texto);
+            transition: 0.3s;
+        }
+
+        .btn-choice:hover { background: var(--azul-pastel); color: white; }
+
+        .btn-primary {
+            background: var(--azul-pastel);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            width: 100%;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .btn-back {
+            background: none;
+            border: none;
+            color: var(--azul-medio);
+            cursor: pointer;
+            text-decoration: underline;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* Modales de Aviso */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(44, 62, 80, 0.7);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .modal-content h3 { color: var(--azul-texto); margin-top: 0; }
+        .modal-content p { font-size: 0.9rem; line-height: 1.5; color: #5d6d7e; text-align: justify; }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: 1px solid #d1d9e6;
+            border-radius: 10px;
+            box-sizing: border-box;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .fee-notice {
+            background: #fff9f0;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #f39c12;
+            font-size: 0.85rem;
+            color: #d35400;
+        }
+
+        .card-form-box {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--azul-pastel);
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="modalAviso" class="modal hidden">
+        <div class="modal-content">
+            <h3 id="tituloAviso">Términos Legales</h3>
+            <p id="textoAviso"></p>
+            <button class="btn-primary" onclick="confirmarAviso()">Aceptar y Continuar</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div id="cabecera">
+            <h1>Nurselink</h1>
+            <p id="subtitulo" class="subtitle">Conectando profesionales con quienes más los necesitan.</p>
+        </div>
+
+        <div id="pantalla-inicio">
+            <button class="btn-choice" onclick="configurarAviso('enfermero')">Soy enfermero</button>
+            <button class="btn-choice" onclick="configurarAviso('solicitante')">Solicitó enfermero</button>
+        </div>
+
+        <div id="pantalla-enfermero" class="hidden">
+            <button class="btn-back" onclick="irInicio()">← Volver al menú</button>
+            <div style="text-align: left;">
+                <label style="font-weight: 600; font-size: 0.9rem;">Subir documentos vigentes (Cédula/Título):</label>
+                <input type="file" id="archivo" multiple>
+            </div>
+            <button class="btn-primary" onclick="alert('Documentación recibida para validación.')">Enviar para Revisión</button>
+        </div>
+
+        <div id="pantalla-solicitante" class="hidden">
+            <button class="btn-back" onclick="irInicio()">← Volver al menú</button>
+            
+            <div style="text-align: left;">
+                <label style="font-weight: 600; font-size: 0.9rem;">Ubicación del Servicio:</label>
+                <button onclick="obtenerGPS()" style="display: block; width: 100%; margin: 5px 0; padding: 8px; cursor: pointer; background: #f8fafc; border: 1px dashed var(--azul-pastel); border-radius: 8px; color: var(--azul-medio); font-weight: 600;">📍 Usar mi ubicación actual</button>
+                <input type="text" id="ubicacion" placeholder="Ej. Calle Juárez 123..." oninput="revisar()">
+                
+                <label style="font-weight: 600; font-size: 0.9rem; margin-top: 15px; display: block;">Cuidado Solicitado:</label>
+                <select id="servicio" onchange="revisar()">
+                    <option value="">Selecciona el procedimiento...</option>
+                    <option value="135">Inyección IM - $135</option>
+                    <option value="150">Inyección IV - $150</option>
+                    <option value="850">Venoclisis - $850</option>
+                    <option value="350">Nebulización - $350</option>
+                    <option value="1450">Suero vitaminado - $1450</option>
+                    <option value="300">Signos vitales - $300</option>
+                    <option value="900">Cambio sonda Foley - $900</option>
+                    <option value="400">Retiro sonda Foley - $400</option>
+                    <option value="700">Curación heridas - $700</option>
+                    <option value="200">Retiro puntos - $200</option>
+                    <option value="500">Baño cama/regadera - $500</option>
+                </select>
+
+                <label style="font-weight: 600; font-size: 0.9rem; margin-top: 15px; display: block;">Método de Pago:</label>
+                <select id="metodoPago" onchange="cambiarMetodoPago()">
+                    <option value="">Seleccione método de pago...</option>
+                    <option value="efectivo">Efectivo</option>
+                    <option value="tarjeta">Tarjeta de Crédito / Débito</option>
+                </select>
+
+                <div id="formularioTarjeta" class="card-form-box hidden">
+                    <label style="font-size: 0.8rem; font-weight: 600;">Número de Tarjeta:</label>
+                    <input type="text" id="numTarjeta" placeholder="1234 5678 1234 5678" maxlength="19" oninput="revisar()">
+                    
+                    <div class="row" style="margin-top: 5px;">
+                        <div style="flex: 1;">
+                            <label style="font-size: 0.8rem; font-weight: 600;">MM/AA:</label>
+                            <input type="text" id="expTarjeta" placeholder="12/28" maxlength="5" oninput="revisar()">
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="font-size: 0.8rem; font-weight: 600;">CVV:</label>
+                            <input type="password" id="cvvTarjeta" placeholder="123" maxlength="4" oninput="revisar()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="fee-notice">
+                <strong>Aviso:</strong> Cargo fijo por visita domiciliaria: $150.
+            </div>
+            
+            <button id="btnSolicitar" class="btn-primary hidden" onclick="buscar()">Solicitar enfermero ahora</button>
+        </div>
+
+        <div id="pantalla-buscando" class="hidden">
+            <div style="font-size: 3rem; animation: pulse 1.5s infinite;">⏳</div>
+            <h2>Buscando personal...</h2>
+            <p style="color: #8e9aaf;">Conectando con enfermeros calificados en su zona.</p>
+        </div>
+    </div>
+
+    <script>
+        let destino = '';
+
+        const avisos = {
+            enfermero: {
+                titulo: "Cláusula de Responsabilidad Profesional",
+                texto: "Al registrarse en Nurselink, usted reconoce que presta sus servicios como profesional independiente. Nurselink actúa únicamente como una plataforma de enlace digital. Por lo tanto, la responsabilidad técnica, civil y ética de cada procedimiento recae exclusivamente sobre el profesional ejecutor. Nurselink no asume responsabilidad legal por errores derivados de la práctica clínica del usuario registrado."
+            },
+            solicitante: {
+                titulo: "Términos de Intermediación",
+                texto: "Nurselink es una plataforma tecnológica de vinculación entre pacientes y personal de enfermería independiente. El usuario acepta que cualquier eventualidad, error o negligencia técnica es responsabilidad directa del profesional contratado, deslindando a Nurselink de cualquier responsabilidad civil, médica o legal derivada del servicio."
+            }
+        };
+
+        function configurarAviso(tipo) {
+            destino = tipo;
+            document.getElementById('tituloAviso').innerText = avisos[tipo].titulo;
+            document.getElementById('textoAviso').innerText = avisos[tipo].texto;
+            document.getElementById('modalAviso').classList.remove('hidden');
+        }
+
+        function confirmarAviso() {
+            document.getElementById('modalAviso').classList.add('hidden');
+            document.getElementById('pantalla-inicio').classList.add('hidden');
+            
+            if(destino === 'enfermero') {
+                document.getElementById('pantalla-enfermero').classList.remove('hidden');
+                document.getElementById('subtitulo').innerText = "Validación de Credenciales Profesionales";
+            } else {
+                document.getElementById('pantalla-solicitante').classList.remove('hidden');
+                document.getElementById('subtitulo').innerText = "Solicitud de Atención a Domicilio";
+            }
+        }
+
+        function irInicio() {
+            document.getElementById('pantalla-enfermero').classList.add('hidden');
+            document.getElementById('pantalla-solicitante').classList.add('hidden');
+            document.getElementById('pantalla-inicio').classList.remove('hidden');
+            document.getElementById('subtitulo').innerText = "Conectando profesionales con quienes más los necesitan.";
+            
+            // Limpiar campos al regresar
+            document.getElementById('ubicacion').value = "";
+            document.getElementById('servicio').value = "";
+            document.getElementById('metodoPago').value = "";
+            document.getElementById('formularioTarjeta').classList.add('hidden');
+            document.getElementById('btnSolicitar').classList.add('hidden');
+        }
+
+        function cambiarMetodoPago() {
+            const metodo = document.getElementById('metodoPago').value;
+            const formTarjeta = document.getElementById('formularioTarjeta');
+
+            if (metodo === 'tarjeta') {
+                formTarjeta.classList.remove('hidden');
+            } else {
+                formTarjeta.classList.add('hidden');
+            }
+            revisar();
+        }
+
+        function revisar() {
+            const ubi = document.getElementById('ubicacion').value;
+            const ser = document.getElementById('servicio').value;
+            const metodo = document.getElementById('metodoPago').value;
+            const btn = document.getElementById('btnSolicitar');
+
+            let formularioValido = false;
+
+            // Validación básica inicial
+            if (ubi.trim().length > 4 && ser !== "") {
+                if (metodo === 'efectivo') {
+                    formularioValido = true;
+                } else if (metodo === 'tarjeta') {
+                    const num = document.getElementById('numTarjeta').value;
+                    const exp = document.getElementById('expTarjeta').value;
+                    const cvv = document.getElementById('cvvTarjeta').value;
+                    
+                    // Valida que los campos de la tarjeta no estén vacíos
+                    if (num.trim().length >= 15 && exp.trim().length >= 4 && cvv.trim().length >= 3) {
+                        formularioValido = true;
+                    }
+                }
+            }
+
+            if (formularioValido) {
+                btn.classList.remove('hidden');
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+
+        function obtenerGPS() {
+            const ubiInput = document.getElementById('ubicacion');
+            if (navigator.geolocation) {
+                ubiInput.placeholder = "Obteniendo ubicación...";
+                navigator.geolocation.getCurrentPosition(p => {
+                    ubiInput.value = `Ubicación GPS: ${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)}`;
+                    revisar();
+                }, () => {
+                    alert("No se pudo obtener la ubicación automáticamente.");
+                    ubiInput.placeholder = "Escribe tu dirección...";
+                });
+            }
+        }
+
+        function buscar() {
+            document.getElementById('pantalla-solicitante').classList.add('hidden');
+            document.getElementById('cabecera').classList.add('hidden');
+            document.getElementById('pantalla-buscando').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
